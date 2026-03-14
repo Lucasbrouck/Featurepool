@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>featerePoll Extension</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="extension-container">
+    <header>
+      <h1>featerePoll</h1>
+    </header>
+
+    <main>
+      <div id="search-view">
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="Buscar features ou Company ID..." autofocus>
+        </div>
+        
+        <div id="resultsList" class="results-list">
+          <div class="loading">Carregando...</div>
+        </div>
+
+        <button id="showAddFormBtn" class="btn btn-primary full-width mt-12">
+          + Não encontrou? Adicionar Nova
+        </button>
+      </div>
+
+      <div id="add-view" class="hidden">
+        <button id="backBtn" class="btn-text">&larr; Voltar para busca</button>
+        <form id="addFeatureForm">
+          <div class="form-group">
+            <input type="text" id="featureTitle" placeholder="Título da funcionalidade" required>
+          </div>
+          <div class="form-group">
+            <textarea id="featureDesc" placeholder="Descreva a funcionalidade detalhadamente..." rows="3" required></textarea>
+          </div>
+          <div class="form-group tag-input-container">
+            <label class="text-sm font-semibold" style="display:block; margin-bottom: 4px; color: #475569;">Tags (busque ou crie)</label>
+            <div class="tag-input-wrapper">
+              <input type="text" id="featureTags" placeholder="ex: UI, UX, API, Mobile" autocomplete="off">
+              <div id="tagSuggestions" class="tag-suggestions hidden"></div>
+            </div>
+          </div>
+          <div id="selectedTags" class="selected-tags mb-12"></div>
+          <button type="submit" id="submitFeatureBtn" class="btn btn-primary full-width">Criar Funcionalidade</button>
+        </form>
+      </div>
+
+      <div id="vote-modal" class="modal hidden">
+        <div class="modal-content glass">
+          <h3>Confirmar Voto</h3>
+          <p id="votingForText" class="text-sm text-gray"></p>
+          <div class="form-group mt-12">
+            <input type="text" id="companyIdInput" placeholder="Sua Company ID (opcional)">
+          </div>
+          <div class="modal-actions">
+            <button id="cancelVoteBtn" class="btn btn-secondary">Cancelar</button>
+            <button id="confirmVoteBtn" class="btn btn-primary">Votar</button>
+          </div>
+        </div>
+      </div>
+      
+    </main>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
