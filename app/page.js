@@ -81,7 +81,7 @@ export default function Home() {
     return (
       <main className="login-wall">
         <div className="glass login-card">
-          <h1>featerePoll</h1>
+          <h1>FeaturePoll</h1>
           <p>Faça login para visualizar, sugerir e votar em funcionalidades.</p>
           <button 
             className="btn btn-primary login-btn" 
@@ -114,7 +114,7 @@ export default function Home() {
               className="header-avatar" 
             />
           )}
-          <h1>featerePoll</h1>
+          <h1>FeaturePoll</h1>
           <button 
             className="btn btn-secondary logout-btn" 
             onClick={() => signOut()} 
