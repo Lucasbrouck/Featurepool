@@ -14,6 +14,8 @@ export default function Home() {
   const { data: session, status } = useSession();
   const [features, setFeatures] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState(null);
+  const [selectedPriority, setSelectedPriority] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [votingFeatureId, setVotingFeatureId] = useState(null);
   const [selectedFeature, setSelectedFeature] = useState(null);
@@ -44,6 +46,15 @@ export default function Home() {
     // Update the currently selected feature in the modal
     if (selectedFeature && selectedFeature.id === featureId) {
       setSelectedFeature({ ...selectedFeature, status: newStatus });
+    }
+  };
+
+  const handlePriorityChange = (featureId, newPriority) => {
+    setFeatures(features.map(f => 
+      f.id === featureId ? { ...f, priority: newPriority } : f
+    ));
+    if (selectedFeature && selectedFeature.id === featureId) {
+      setSelectedFeature({ ...selectedFeature, priority: newPriority });
     }
   };
 
@@ -135,6 +146,29 @@ export default function Home() {
       
       <SearchBar value={searchQuery} onChange={setSearchQuery} />
 
+      <div className="filters-container glass">
+        <div className="filter-group">
+          <span className="filter-label">Status:</span>
+          <div className="filter-options">
+            <button className={`filter-btn ${!selectedStatus ? 'active' : ''}`} onClick={() => setSelectedStatus(null)}>Todos</button>
+            <button className={`filter-btn sugerida ${selectedStatus === 'sugerida' ? 'active' : ''}`} onClick={() => setSelectedStatus('sugerida')}>Sugerida</button>
+            <button className={`filter-btn planejada ${selectedStatus === 'planejada' ? 'active' : ''}`} onClick={() => setSelectedStatus('planejada')}>Planejada</button>
+            <button className={`filter-btn em-desenvolvimento ${selectedStatus === 'em desenvolvimento' ? 'active' : ''}`} onClick={() => setSelectedStatus('em desenvolvimento')}>Em Desenvolvimento</button>
+            <button className={`filter-btn implantada ${selectedStatus === 'implantada' ? 'active' : ''}`} onClick={() => setSelectedStatus('implantada')}>Implantadas</button>
+          </div>
+        </div>
+        
+        <div className="filter-group">
+          <span className="filter-label">Prioridade:</span>
+          <div className="filter-options">
+            <button className={`filter-btn ${!selectedPriority ? 'active' : ''}`} onClick={() => setSelectedPriority(null)}>Todas</button>
+            <button className={`filter-btn imprenscindivel ${selectedPriority === 'imprenscindivel' ? 'active' : ''}`} onClick={() => setSelectedPriority('imprenscindivel')}>Imprenscindível</button>
+            <button className={`filter-btn desejavel ${selectedPriority === 'desejavel' ? 'active' : ''}`} onClick={() => setSelectedPriority('desejavel')}>Desejável</button>
+            <button className={`filter-btn perfumaria ${selectedPriority === 'perfumaria' ? 'active' : ''}`} onClick={() => setSelectedPriority('perfumaria')}>Perfumaria</button>
+          </div>
+        </div>
+      </div>
+
       {voteError && (
         <div className="error-toast glass">
           {voteError}
@@ -147,14 +181,16 @@ export default function Home() {
         <FeatureList 
           features={features.filter(feature => {
             const query = searchQuery.toLowerCase();
-            if (!query) return true;
-            
-            const matchesTitle = feature.title.toLowerCase().includes(query);
-            const matchesDescription = feature.description?.toLowerCase().includes(query) || false;
-            const matchesTags = feature.tags.some(tag => tag.toLowerCase().includes(query));
-            const matchesCompanyId = feature.votes?.some(vote => vote.clientCode?.toLowerCase().includes(query)) || false;
-            
-            return matchesTitle || matchesDescription || matchesTags || matchesCompanyId;
+            const matchesSearch = !query || 
+              feature.title.toLowerCase().includes(query) ||
+              feature.description?.toLowerCase().includes(query) ||
+              feature.tags.some(tag => tag.toLowerCase().includes(query)) ||
+              feature.votes?.some(vote => vote.clientCode?.toLowerCase().includes(query));
+
+            const matchesStatus = !selectedStatus || feature.status === selectedStatus || (!feature.status && selectedStatus === 'sugerida');
+            const matchesPriority = !selectedPriority || feature.priority === selectedPriority || (!feature.priority && selectedPriority === 'desejavel');
+
+            return matchesSearch && matchesStatus && matchesPriority;
           })} 
           onUpvoteClick={(id) => setVotingFeatureId(id)} 
           onFeatureClick={(feature) => setSelectedFeature(feature)}
@@ -182,6 +218,7 @@ export default function Home() {
         onClose={() => setSelectedFeature(null)}
         feature={selectedFeature}
         onStatusChange={handleStatusChange}
+        onPriorityChange={handlePriorityChange}
       />
     </main>
   );

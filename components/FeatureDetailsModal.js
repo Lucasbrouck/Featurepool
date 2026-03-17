@@ -5,9 +5,10 @@ import { X } from "lucide-react";
 import Image from "next/image";
 import CommentInput from "./CommentInput";
 
-export default function FeatureDetailsModal({ isOpen, onClose, feature, onStatusChange }) {
+export default function FeatureDetailsModal({ isOpen, onClose, feature, onStatusChange, onPriorityChange }) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
+  const [isPriorityDropdownOpen, setIsPriorityDropdownOpen] = useState(false);
   const [comments, setComments] = useState([]);
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
 
@@ -46,6 +47,29 @@ export default function FeatureDetailsModal({ isOpen, onClose, feature, onStatus
         onStatusChange(feature.id, newStatus);
       } else {
         console.error("Failed to update status");
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handlePrioritySelect = async (newPriority) => {
+    setIsPriorityDropdownOpen(false);
+    if (newPriority === feature.priority) return;
+    
+    setIsUpdating(true);
+    try {
+      const response = await fetch(`/api/features/${feature.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priority: newPriority }),
+      });
+      if (response.ok) {
+        onPriorityChange(feature.id, newPriority);
+      } else {
+        console.error("Failed to update priority");
       }
     } catch (err) {
       console.error(err);
@@ -116,31 +140,62 @@ export default function FeatureDetailsModal({ isOpen, onClose, feature, onStatus
           <div className="modal-left-panel">
             <div className="modal-header">
               <h2>{feature.title}</h2>
-              <div className="status-badge-container" style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button 
-                  className={`status-badge interactive ${feature.status || "planejada"}`}
-                  onClick={() => setIsStatusDropdownOpen(!isStatusDropdownOpen)}
-                  disabled={isUpdating}
-                  title="Clique para alterar o status"
-                >
-                  {feature.status === "em desenvolvimento" ? "Em Desenvolvimento" : 
-                   feature.status === "implantada" ? "Implantada" : "Planejada"}
-                </button>
+              <div className="status-badge-container" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ position: 'relative' }}>
+                  <button 
+                    className={`status-badge interactive ${feature.status || "sugerida"}`}
+                    onClick={() => setIsStatusDropdownOpen(!isStatusDropdownOpen)}
+                    disabled={isUpdating}
+                    title="Clique para alterar o status"
+                  >
+                    {feature.status === "em desenvolvimento" ? "Em Desenvolvimento" : 
+                     feature.status === "implantada" ? "Implantada" : 
+                     feature.status === "planejada" ? "Planejada" : "Sugerida"}
+                  </button>
+                  {isStatusDropdownOpen && (
+                    <div className="status-dropdown glass">
+                      <div className="status-option" onClick={() => handleStatusSelect("sugerida")}>
+                        <span className="status-badge sugerida">Sugerida</span>
+                      </div>
+                      <div className="status-option" onClick={() => handleStatusSelect("planejada")}>
+                        <span className="status-badge planejada">Planejada</span>
+                      </div>
+                      <div className="status-option" onClick={() => handleStatusSelect("em desenvolvimento")}>
+                        <span className="status-badge em desenvolvimento">Em Desenvolvimento</span>
+                      </div>
+                      <div className="status-option" onClick={() => handleStatusSelect("implantada")}>
+                        <span className="status-badge implantada">Implantada</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ position: 'relative' }}>
+                  <button 
+                    className={`priority-badge interactive ${feature.priority || "desejavel"}`}
+                    onClick={() => setIsPriorityDropdownOpen(!isPriorityDropdownOpen)}
+                    disabled={isUpdating}
+                    title="Clique para alterar a prioridade"
+                  >
+                    {feature.priority === "imprenscindivel" ? "Imprenscindível" : 
+                     feature.priority === "perfumaria" ? "Perfumaria" : "Desejável"}
+                  </button>
+                  {isPriorityDropdownOpen && (
+                    <div className="status-dropdown glass">
+                      <div className="status-option" onClick={() => handlePrioritySelect("imprenscindivel")}>
+                        <span className="priority-badge imprenscindivel">Imprenscindível</span>
+                      </div>
+                      <div className="status-option" onClick={() => handlePrioritySelect("desejavel")}>
+                        <span className="priority-badge desejavel">Desejável</span>
+                      </div>
+                      <div className="status-option" onClick={() => handlePrioritySelect("perfumaria")}>
+                        <span className="priority-badge perfumaria">Perfumaria</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {isUpdating && <span className="updating-loader" style={{ fontSize: '0.75rem' }}>...</span>}
-                
-                {isStatusDropdownOpen && (
-                  <div className="status-dropdown glass">
-                    <div className="status-option" onClick={() => handleStatusSelect("planejada")}>
-                      <span className="status-badge planejada">Planejada</span>
-                    </div>
-                    <div className="status-option" onClick={() => handleStatusSelect("em desenvolvimento")}>
-                      <span className="status-badge em desenvolvimento">Em Desenvolvimento</span>
-                    </div>
-                    <div className="status-option" onClick={() => handleStatusSelect("implantada")}>
-                      <span className="status-badge implantada">Implantada</span>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
             

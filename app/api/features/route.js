@@ -30,7 +30,7 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const { title, description, tags, forceCreate } = await request.json();
+    const { title, description, tags, forceCreate, priority } = await request.json();
     
     if (!title || !description) {
       return NextResponse.json({ error: "Title and description are required" }, { status: 400 });
@@ -57,6 +57,8 @@ export async function POST(request) {
         title,
         description,
         tags: tags || [],
+        priority: priority || "desejavel",
+        status: "sugerida",
       },
     });
     

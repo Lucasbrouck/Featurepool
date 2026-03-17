@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:3000/api';
+const API_BASE_URL = 'https://featurepool-production.up.railway.app/api';
 
 let allFeatures = [];
 let currentVotingFeatureId = null;
@@ -63,7 +63,7 @@ async function fetchFeatures() {
       resultsList.innerHTML = '<div class="text-gray text-center mt-12">Erro ao carregar roteador Next.js</div>';
     }
   } catch (error) {
-    resultsList.innerHTML = '<div class="text-gray text-center mt-12">Servidor local (localhost:3000) indisponível.</div>';
+    resultsList.innerHTML = '<div class="text-gray text-center mt-12">Servidor (featurepool-production.up.railway.app) indisponível.</div>';
   }
 }
 

@@ -6,17 +6,18 @@ import { X, Plus, ChevronRight } from "lucide-react";
 export default function FeatureForm({ isOpen, onClose, onFeatureCreated, onVoteExisting }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState("desejavel");
   const [tagInput, setTagInput] = useState("");
   const [selectedTags, setSelectedTags] = useState([]);
   const [allExistingTags, setAllExistingTags] = useState([]);
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  
+
   // Similar features states
   const [similarFeatures, setSimilarFeatures] = useState([]);
   const [selectedSimilarId, setSelectedSimilarId] = useState(null);
-  
+
   const suggestionRef = useRef(null);
 
   useEffect(() => {
@@ -37,8 +38,8 @@ export default function FeatureForm({ isOpen, onClose, onFeatureCreated, onVoteE
 
   useEffect(() => {
     if (tagInput.trim()) {
-      const filtered = allExistingTags.filter(tag => 
-        tag.toLowerCase().includes(tagInput.toLowerCase()) && 
+      const filtered = allExistingTags.filter(tag =>
+        tag.toLowerCase().includes(tagInput.toLowerCase()) &&
         !selectedTags.includes(tag)
       );
       setSuggestions(filtered);
@@ -62,6 +63,7 @@ export default function FeatureForm({ isOpen, onClose, onFeatureCreated, onVoteE
           title,
           description,
           tags: selectedTags,
+          priority,
           forceCreate,
         }),
       });
@@ -87,6 +89,7 @@ export default function FeatureForm({ isOpen, onClose, onFeatureCreated, onVoteE
   const resetForm = () => {
     setTitle("");
     setDescription("");
+    setPriority("desejavel");
     setTagInput("");
     setSelectedTags([]);
     setSimilarFeatures([]);
@@ -117,14 +120,14 @@ export default function FeatureForm({ isOpen, onClose, onFeatureCreated, onVoteE
         <div className="modal-header">
           <h2>{similarFeatures.length > 0 ? "Sugerir Feature" : "Sugerir Feature"}</h2>
         </div>
-        
+
         {similarFeatures.length > 0 ? (
           <div className="similar-features-view">
-            <p className="similar-warning">Essas features similares foram encontradas, continue adicionando um voto em uma delas:</p>
+            <p className="similar-warning">Essas features similares foram encontradas, continue adicionando um voto em uma delas ou criando uma nova.</p>
             <div className="similar-list">
               {similarFeatures.map(sf => (
-                <div 
-                  key={sf.id} 
+                <div
+                  key={sf.id}
                   className={`similar-card ${selectedSimilarId === sf.id ? 'selected' : ''}`}
                   onClick={() => setSelectedSimilarId(sf.id)}
                 >
@@ -141,17 +144,17 @@ export default function FeatureForm({ isOpen, onClose, onFeatureCreated, onVoteE
             </div>
             {error && <p className="error-message">{error}</p>}
             <div className="modal-footer">
-              <button 
-                type="button" 
-                className="btn btn-secondary" 
+              <button
+                type="button"
+                className="btn btn-secondary"
                 onClick={() => handleSubmit(null, true)}
                 disabled={loading}
               >
                 {loading ? "Criando..." : "Continuar mesmo assim"}
               </button>
-              <button 
-                type="button" 
-                className="btn btn-primary" 
+              <button
+                type="button"
+                className="btn btn-primary"
                 disabled={!selectedSimilarId}
                 onClick={() => {
                   onVoteExisting(selectedSimilarId);
@@ -164,89 +167,116 @@ export default function FeatureForm({ isOpen, onClose, onFeatureCreated, onVoteE
           </div>
         ) : (
           <form onSubmit={(e) => handleSubmit(e, false)}>
-          <div className="form-group">
-            <label>Título</label>
-            <input 
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-              placeholder="Ex: Modo Escuro"
-              required
-            />
-          </div>
-          
-          <div className="form-group">
-            <label>Descrição</label>
-            <textarea 
-              value={description}
-              onChange={e => setDescription(e.target.value)}
-              placeholder="Descreva a funcionalidade..."
-              rows={4}
-              required
-            />
-          </div>
-          
-          <div className="form-group">
-            <label>Tags</label>
-            <div className="tag-input-container">
-              <div className="tag-input-wrapper">
-                <input 
-                  value={tagInput}
-                  onChange={e => setTagInput(e.target.value)}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      addTag(tagInput);
-                    }
-                  }}
-                  placeholder="UI, Backend, Mobile..."
-                />
-                <button 
-                  type="button" 
-                  className="btn btn-primary btn-icon" 
-                  onClick={() => addTag(tagInput)}
+            <div className="form-group">
+              <label>Título</label>
+              <input
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                placeholder="Ex: Modo Escuro"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Descrição</label>
+              <textarea
+                value={description}
+                onChange={e => setDescription(e.target.value)}
+                placeholder="Descreva a funcionalidade..."
+                rows={4}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Prioridade</label>
+              <div className="priority-selector-group">
+                <button
+                  type="button"
+                  className={`priority-select-btn imprenscindivel ${priority === "imprenscindivel" ? "active" : ""}`}
+                  onClick={() => setPriority("imprenscindivel")}
                 >
-                  <Plus size={20} />
+                  Imprenscindível
                 </button>
-                
-                {suggestions.length > 0 && (
-                  <div className="tag-suggestions" ref={suggestionRef}>
-                    {suggestions.map(tag => (
-                      <div 
-                        key={tag} 
-                        className="suggestion-item"
-                        onClick={() => addTag(tag)}
-                      >
-                        {tag}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-              
-              <div className="selected-tags">
-                {selectedTags.map(tag => (
-                  <span key={tag} className="tag-pill">
-                    {tag}
-                    <button type="button" onClick={() => removeTag(tag)}>
-                      <X size={14} />
-                    </button>
-                  </span>
-                ))}
+                <button
+                  type="button"
+                  className={`priority-select-btn desejavel ${priority === "desejavel" ? "active" : ""}`}
+                  onClick={() => setPriority("desejavel")}
+                >
+                  Desejável
+                </button>
+                <button
+                  type="button"
+                  className={`priority-select-btn perfumaria ${priority === "perfumaria" ? "active" : ""}`}
+                  onClick={() => setPriority("perfumaria")}
+                >
+                  Perfumaria
+                </button>
               </div>
             </div>
-          </div>
 
-          {error && <p className="error-message">{error}</p>}
+            <div className="form-group">
+              <label>Tags</label>
+              <div className="tag-input-container">
+                <div className="tag-input-wrapper">
+                  <input
+                    value={tagInput}
+                    onChange={e => setTagInput(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addTag(tagInput);
+                      }
+                    }}
+                    placeholder="UI, Backend, Mobile..."
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-icon"
+                    onClick={() => addTag(tagInput)}
+                  >
+                    <Plus size={20} />
+                  </button>
 
-          <div className="modal-footer">
-            <button type="button" className="btn btn-secondary" onClick={handleClose}>
-              Cancelar
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? "Verificando..." : "Criar Postagem"}
-            </button>
-          </div>
-        </form>
+                  {suggestions.length > 0 && (
+                    <div className="tag-suggestions" ref={suggestionRef}>
+                      {suggestions.map(tag => (
+                        <div
+                          key={tag}
+                          className="suggestion-item"
+                          onClick={() => addTag(tag)}
+                        >
+                          {tag}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="selected-tags">
+                  {selectedTags.map(tag => (
+                    <span key={tag} className="tag-pill">
+                      {tag}
+                      <button type="button" onClick={() => removeTag(tag)}>
+                        <X size={14} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {error && <p className="error-message">{error}</p>}
+
+            <div className="modal-footer">
+              <button type="button" className="btn btn-secondary" onClick={handleClose}>
+                Cancelar
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={loading}>
+                {loading ? "Verificando..." : "Criar Postagem"}
+              </button>
+            </div>
+          </form>
         )}
       </div>
     </div>
